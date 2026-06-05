@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>恭喜升职 · 上海腾讯</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at bottom, #0a1a3a 0%, #02050f 100%);
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #fireworks {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+  .glow {
+    position: fixed; top: -20%; left: 50%; transform: translateX(-50%);
+    width: 140%; height: 60%;
+    background: radial-gradient(ellipse at center, rgba(56,160,255,0.25) 0%, transparent 70%);
+    z-index: 0; pointer-events: none;
+  }
+  .content {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 18px;
+    background: rgba(56, 160, 255, 0.12);
+    border: 1px solid rgba(56, 160, 255, 0.4);
+    border-radius: 999px;
+    font-size: 13px; color: #7ec0ff; letter-spacing: 2px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: fadeDown 1s ease 0.3s both;
+  }
+  .badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #38a0ff; box-shadow: 0 0 10px #38a0ff;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+  .title {
+    font-size: clamp(36px, 10vw, 64px);
+    font-weight: 800; line-height: 1.1; margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #7ec0ff 50%, #38a0ff 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fadeDown 1s ease 0.6s both;
+    text-shadow: 0 0 40px rgba(56,160,255,0.3);
+  }
+  .subtitle {
+    font-size: clamp(16px, 4.5vw, 22px);
+    color: #b8d4ff; margin-bottom: 32px; letter-spacing: 1px;
+    animation: fadeDown 1s ease 0.9s both;
+  }
+  .typing-box {
+    min-height: 60px;
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 1.8; color: #e0eaff;
+    max-width: 320px; margin-bottom: 40px;
+    animation: fadeDown 1s ease 1.2s both;
+  }
+  .cursor {
+    display: inline-block; width: 2px; height: 1em;
+    background: #38a0ff; margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 0.8s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .info-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 24px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(56, 160, 255, 0.25);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    margin-bottom: 36px;
+    animation: fadeUp 1s ease 1.5s both;
+  }
+  .info-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #38a0ff, #0050b3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 20px rgba(56,160,255,0.4);
+  }
+  .info-text { text-align: left; }
+  .info-text .label { font-size: 12px; color: #7ec0ff; margin-bottom: 2px; }
+  .info-text .value { font-size: 16px; font-weight: 600; }
+  .hint {
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    animation: fadeUp 1s ease 1.8s both, floatHint 2.5s ease-in-out 2.5s infinite;
+  }
+  @keyframes floatHint {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .float-icon {
+    position: fixed; z-index: 1; pointer-events: none; opacity: 0;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    0% { opacity: 0; transform: translateY(-10vh) rotate(0deg); }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(110vh) rotate(360deg); }
+  }
+  .flash {
+    position: fixed; inset: 0; background: #fff;
+    z-index: 99; opacity: 0; pointer-events: none;
+  }
+  .flash.active { animation: flash 0.8s ease-out; }
+  @keyframes flash {
+    0% { opacity: 0; }
+    20% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+  .egg-btn {
+    position: fixed; bottom: 30px; right: 20px;
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #38a0ff, #0050b3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 20px rgba(56,160,255,0.5);
+    cursor: pointer;
+    z-index: 10;
+    animation: bounce 2s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  .egg-btn:hover { transform: scale(1.1); }
+  .egg-btn:active { transform: scale(0.95); }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .popup-word {
+    position: fixed; font-size: clamp(14px, 4vw, 20px); font-weight: 600;
+    z-index: 50; pointer-events: none;
+    white-space: nowrap;
+    will-change: transform, opacity;
+    animation: floatUp 5s linear forwards;
+  }
+  @keyframes floatUp {
+    0% { 
+      opacity: 0; 
+      transform: translateY(0) scale(0.8) rotate(-2deg); 
+    }
+    5% { 
+      opacity: 1; 
+      transform: translateY(-10vh) scale(1) rotate(0deg); 
+    }
+    95% { 
+      opacity: 1; 
+      transform: translateY(-110vh) scale(0.95) rotate(2deg); 
+    }
+    100% { 
+      opacity: 0; 
+      transform: translateY(-120vh) scale(0.9) rotate(0deg); 
+    }
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px); z-index: 100;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: all 0.5s;
+  }
+  .modal-overlay.show { opacity: 1; visibility: visible; }
+  .modal-content {
+    text-align: center; padding: 40px;
+    transform: scale(0.8); opacity: 0;
+    transition: all 0.5s;
+  }
+  .modal-overlay.show .modal-content {
+    transform: scale(1); opacity: 1;
+  }
+  .penguin {
+    font-size: clamp(80px, 25vw, 150px);
+    margin-bottom: 20px;
+    animation: penguinBounce 0.8s ease-out 0.3s both;
+  }
+  @keyframes penguinBounce {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .modal-title {
+    font-size: clamp(24px, 8vw, 36px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #38a0ff, #7ec0ff, #ffffff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+  .modal-subtitle {
+    font-size: clamp(14px, 4vw, 18px);
+    color: #b8d4ff;
+    margin-bottom: 24px;
+  }
+  .close-btn {
+    padding: 12px 32px;
+    background: linear-gradient(135deg, #38a0ff, #0050b3);
+    border: none; border-radius: 999px;
+    color: #fff; font-size: 16px;
+    font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 15px rgba(56,160,255,0.4);
+    transition: transform 0.2s;
+  }
+  .close-btn:hover { transform: scale(1.05); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<canvas id="fireworks"></canvas>
+
+<div class="content">
+  <div class="badge">CONGRATULATIONS</div>
+  <div class="title">恭喜升职 🎉</div>
+  <div class="subtitle">愿你在新的征途上,一路繁花</div>
+  <div class="typing-box" id="typing"></div>
+
+  <div class="info-card">
+    <div class="info-icon">🏢</div>
+    <div class="info-text">
+      <div class="label">NEW POSITION</div>
+      <div class="value">腾讯 · 上海</div>
+    </div>
+  </div>
+
+  <div class="hint">↑ 点击屏幕任意位置放烟花 ↑</div>
+</div>
+
+<div class="egg-btn" id="eggBtn">🎁</div>
+<div class="flash" id="flash"></div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal-content">
+    <div class="penguin">🐧</div>
+    <div class="modal-title">前程似锦 再创辉煌</div>
+    <div class="modal-subtitle">祝你在上海腾讯大展宏图，实现更多梦想！</div>
+    <button class="close-btn" id="closeModal">收下祝福</button>
+  </div>
+</div>
+
+<script>
+  // ===== 1. 烟花系统 =====
+  const canvas = document.getElementById('fireworks');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  const config = {
+    particleCount: isMobile ? 30 : 50,
+    particleSize: isMobile ? 1.8 : 2.5,
+    trailLength: isMobile ? 3 : 6,
+    autoLaunchInterval: isMobile ? 2500 : 1200,
+    maxParticles: isMobile ? 200 : 400
+  };
+
+  function resize() {
+    W = canvas.width = window.innerWidth * (isMobile ? 1 : devicePixelRatio);
+    H = canvas.height = window.innerHeight * (isMobile ? 1 : devicePixelRatio);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    if (!isMobile) ctx.scale(devicePixelRatio, devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#38a0ff', '#7ec0ff', '#ffffff', '#ffd54f', '#ff6b9d', '#c084fc', '#4ade80', '#fb923c'];
+
+  class Particle {
+    constructor(x, y, color, vel) {
+      this.x = x; this.y = y; this.color = color;
+      this.vx = vel.x; this.vy = vel.y;
+      this.life = 1; this.gravity = 0.04; this.friction = 0.985;
+      this.size = config.particleSize;
+    }
+    update() {
+      this.vx *= this.friction;
+      this.vy *= this.friction;
+      this.vy += this.gravity;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life -= isMobile ? 0.02 : 0.012;
+    }
+    draw() {
+      ctx.globalAlpha = Math.max(this.life, 0);
+      ctx.fillStyle = this.color;
+      if (!isMobile) {
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+      }
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isMobile) {
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  class Firework {
+    constructor(sx, sy, tx, ty) {
+      this.x = sx; this.y = sy; this.tx = tx; this.ty = ty;
+      this.distanceToTarget = Math.hypot(tx - sx, ty - sy);
+      this.distanceTraveled = 0;
+      this.angle = Math.atan2(ty - sy, tx - sx);
+      this.speed = isMobile ? 5 : 4;
+      this.acceleration = isMobile ? 1.1 : 1.05;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+      this.trail = [];
+      this.trailLength = config.trailLength;
+    }
+    update() {
+      this.trail.push({x: this.x, y: this.y});
+      if (this.trail.length > this.trailLength) this.trail.shift();
+      this.speed *= this.acceleration;
+      const vx = Math.cos(this.angle) * this.speed;
+      const vy = Math.sin(this.angle) * this.speed;
+      this.distanceTraveled += this.speed;
+      this.x += vx;
+      this.y += vy;
+      if (this.distanceTraveled >= this.distanceToTarget) {
+        this.explode();
+        return false;
+      }
+      return true;
+    }
+    draw() {
+      ctx.fillStyle = this.color;
+      if (!isMobile) {
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = this.color;
+      }
+      for (let i = 0; i < this.trail.length; i++) {
+        ctx.globalAlpha = i / this.trail.length;
+        ctx.beginPath();
+        ctx.arc(this.trail[i].x, this.trail[i].y, isMobile ? 1.5 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, isMobile ? 2 : 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isMobile) {
+        ctx.shadowBlur = 0;
+      }
+    }
+    explode() {
+      if (particles.length > config.maxParticles) return;
+      const particleCount = config.particleCount + Math.floor(Math.random() * 15);
+      for (let i = 0; i < particleCount; i++) {
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * (isMobile ? 4 : 6) + 1;
+        particles.push(new Particle(this.x, this.y, this.color, {
+          x: Math.cos(angle) * speed,
+          y: Math.sin(angle) * speed
+        }));
+      }
+    }
+  }
+
+  const fireworks = [];
+  const particles = [];
+
+  function loop() {
+    ctx.fillStyle = 'rgba(2, 5, 15, 0.25)';
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      fireworks[i].draw();
+      if (!fireworks[i].update()) fireworks.splice(i, 1);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      particles[i].update();
+      particles[i].draw();
+      if (particles[i].life <= 0) particles.splice(i, 1);
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  function launch(targetX, targetY) {
+    const sx = window.innerWidth / 2 + (Math.random() - 0.5) * 80;
+    const sy = window.innerHeight;
+    fireworks.push(new Firework(sx, sy, targetX, targetY));
+  }
+
+  function autoLaunch() {
+    if (particles.length > config.maxParticles * 0.8) return;
+    const x = Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1;
+    const y = Math.random() * window.innerHeight * 0.4 + window.innerHeight * 0.05;
+    launch(x, y);
+  }
+
+  setTimeout(() => {
+    for (let i = 0; i < (isMobile ? 3 : 5); i++) setTimeout(autoLaunch, i * 300);
+  }, 1000);
+  setInterval(autoLaunch, config.autoLaunchInterval);
+
+  let lastTouch = 0;
+  document.addEventListener('click', e => {
+    if (Date.now() - lastTouch < 100) return;
+    lastTouch = Date.now();
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => launch(
+        e.clientX + (Math.random() - 0.5) * 80,
+        e.clientY + (Math.random() - 0.5) * 80
+      ), i * 100);
+    }
+  });
+
+  // ===== 2. 打字机效果 =====
+  const messages = [
+    "愿你在上海这片热土,",
+    "继续乘风破浪,闪闪发光 ✨"
+  ];
+  let msgIdx = 0, charIdx = 0, deleting = false;
+  const typingEl = document.getElementById('typing');
+
+  function typeEffect() {
+    const current = messages[msgIdx];
+    if (!deleting) {
+      typingEl.innerHTML = current.substring(0, charIdx + 1) + '<span class="cursor"></span>';
+      charIdx++;
+      if (charIdx === current.length) {
+        deleting = true; setTimeout(typeEffect, 2000); return;
+      }
+      setTimeout(typeEffect, 80);
+    } else {
+      typingEl.innerHTML = current.substring(0, charIdx) + '<span class="cursor"></span>';
+      charIdx--;
+      if (charIdx < 0) {
+        deleting = false; charIdx = 0;
+        msgIdx = (msgIdx + 1) % messages.length;
+        setTimeout(typeEffect, 400); return;
+      }
+      setTimeout(typeEffect, 40);
+    }
+  }
+  setTimeout(typeEffect, 1500);
+
+  // ===== 3. 飘落小图标 =====
+  const icons = ['💼', '🚀', '⭐', '🎊', '💎', '🏆', '✨', '🎯'];
+  function spawnFloatIcon() {
+    const el = document.createElement('div');
+    el.className = 'float-icon';
+    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (16 + Math.random() * 14) + 'px';
+    const duration = 8 + Math.random() * 6;
+    el.style.animationDuration = duration + 's';
+    el.style.animationDelay = Math.random() * 2 + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), (duration + 2) * 1000);
+  }
+  setInterval(spawnFloatIcon, 600);
+  for (let i = 0; i < 8; i++) setTimeout(spawnFloatIcon, i * 200);
+
+  // ===== 4. 入场闪光 + 大烟花 =====
+  setTimeout(() => {
+    document.getElementById('flash').classList.add('active');
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight * 0.5;
+        launch(x, y);
+      }, i * 150);
+    }
+  }, 500);
+
+  // ===== 5. 摇一摇触发大烟花 =====
+  let lastShake = 0;
+  if (window.DeviceMotionEvent) {
+    window.addEventListener('devicemotion', e => {
+      const a = e.accelerationIncludingGravity;
+      if (!a) return;
+      const g = Math.abs(a.x) + Math.abs(a.y) + Math.abs(a.z);
+      if (g > 30 && Date.now() - lastShake > 800) {
+        lastShake = Date.now();
+        const flash = document.getElementById('flash');
+        flash.classList.remove('active');
+        void flash.offsetWidth;
+        flash.classList.add('active');
+        for (let i = 0; i < 12; i++) {
+          setTimeout(() => launch(
+            Math.random() * window.innerWidth,
+            Math.random() * window.innerHeight * 0.6
+          ), i * 80);
+        }
+      }
+    });
+  }
+
+  // ===== 6. 彩蛋按钮 - 祝福词瀑布 + 企鹅图案 =====
+  const prefixes = ['恭喜', '祝贺', '祝福', '愿你', '祝你', '愿'];
+  const middles = [
+    '升职加薪', '事业腾飞', '前程似锦', '步步高升', '大展宏图',
+    '飞黄腾达', '一帆风顺', '蒸蒸日上', '再创辉煌', '梦想成真',
+    '财源滚滚', '万事如意', '鹏程万里', '功成名就', '春风得意',
+    '马到成功', '志得意满', '如日中天', '平步青云', '乘风破浪',
+    '旗开得胜', '心想事成', '前途无量', '锦绣前程', '再接再厉',
+    '勇攀高峰', '再创佳绩', '光芒万丈', '闪耀全场', '万众瞩目',
+    '独占鳌头', '鹤立鸡群', '出类拔萃', '卓尔不群', '才华横溢',
+    '卓越非凡', '英姿飒爽', '气度不凡', '超凡脱俗', '出人头地',
+    '一鸣惊人', '一飞冲天', '扶摇直上', '青云直上', '势不可挡',
+    '锐不可当', '所向披靡', '无往不利', '战无不胜', '攻无不克'
+  ];
+  const suffixes = ['！', '🎉', '✨', '🚀', '💪', '🌟', '🎊', '💯', '🔥', '🎁'];
+  
+  // 生成上百个祝福词
+  function generateBlessings() {
+    const blessings = [];
+    for (let i = 0; i < 50; i++) {
+      const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const middle = middles[Math.floor(Math.random() * middles.length)];
+      const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+      blessings.push(prefix + middle + suffix);
+    }
+    // 添加一些不带前缀的祝福词
+    const standalone = [
+      '步步高升 🎯', '前程似锦 ✨', '大展宏图 🚀', '飞黄腾达 🎊',
+      '事业有成 💼', '蒸蒸日上 🔥', '再创辉煌 🏆', '梦想成真 💫',
+      '财源滚滚 💰', '万事如意 🌈', '鹏程万里 🦅', '功成名就 🌟',
+      '春风得意 🎈', '马到成功 🐎', '一帆风顺 ⛵', '志得意满 😊',
+      '如日中天 ☀️', '平步青云 ☁️', '乘风破浪 🚤', '旗开得胜 🎉',
+      '心想事成 💭', '前途无量 🚀', '锦绣前程 🎨', '再接再厉 💪',
+      '勇攀高峰 ⛰️', '光芒万丈 ✨', '闪耀全场 💫', '万众瞩目 👀'
+    ];
+    return [...blessings, ...standalone];
+  }
+
+  const congratulations = generateBlessings();
+  const popupColors = ['#ffd54f', '#ff6b9d', '#7ec0ff', '#c084fc', '#4ade80', '#fb923c', '#ffffff', '#ffecd2'];
+
+  // 用于跟踪已使用的位置，避免重叠
+  const usedLanes = new Set();
+  function getLane() {
+    const totalLanes = 5; // 分为5个泳道
+    let lane;
+    let attempts = 0;
+    do {
+      lane = Math.floor(Math.random() * totalLanes);
+      attempts++;
+    } while (usedLanes.has(lane) && attempts < 10);
+    usedLanes.add(lane);
+    setTimeout(() => usedLanes.delete(lane), 800); // 800ms内不让同一泳道重复使用
+    return lane;
+  }
+
+  function createPopupWord(text) {
+    const el = document.createElement('div');
+    el.className = 'popup-word';
+    el.textContent = text;
+    
+    // 使用泳道系统，避免重叠
+    const lane = getLane();
+    const laneWidth = window.innerWidth / 5;
+    const baseX = lane * laneWidth + laneWidth * 0.1;
+    const randomOffset = Math.random() * (laneWidth * 0.8);
+    el.style.left = (baseX + randomOffset) + 'px';
+    el.style.bottom = '0px';
+    
+    el.style.color = popupColors[Math.floor(Math.random() * popupColors.length)];
+    el.style.textShadow = `0 0 12px ${el.style.color}, 0 0 25px ${el.style.color}`;
+    el.style.animationDuration = (6 + Math.random() * 2) + 's'; // 放慢速度
+    el.style.fontSize = (16 + Math.random() * 6) + 'px';
+    el.style.fontWeight = '600';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+  }
+
+  const eggBtn = document.getElementById('eggBtn');
+  const modal = document.getElementById('modal');
+  const closeModal = document.getElementById('closeModal');
+  let isEggActive = false;
+  let popupInterval = null;
+  let fireworkInterval = null;
+
+  eggBtn.addEventListener('click', () => {
+    if (isEggActive) return;
+    isEggActive = true;
+    eggBtn.style.display = 'none';
+    
+    // 连续弹出祝福词，从底部飘到顶部
+    let wordIndex = 0;
+    popupInterval = setInterval(() => {
+      if (wordIndex < congratulations.length) {
+        createPopupWord(congratulations[wordIndex]);
+        wordIndex++;
+      } else {
+        clearInterval(popupInterval);
+        popupInterval = null;
+        clearInterval(fireworkInterval);
+        
+        // 延迟显示企鹅模态框，让最后一批祝福词飘上去
+        setTimeout(() => {
+          modal.classList.add('show');
+          isEggActive = false;
+          
+          // 全屏烟花庆祝
+          for (let i = 0; i < 12; i++) {
+            setTimeout(() => launch(
+              Math.random() * window.innerWidth,
+              Math.random() * window.innerHeight * 0.7
+            ), i * 60);
+          }
+        }, 2000);
+      }
+    }, 200); // 每200ms弹出一个
+
+    // 同步烟花效果
+    fireworkInterval = setInterval(() => {
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight * 0.6;
+      launch(x, y);
+    }, 400);
+  });
+
+  closeModal.addEventListener('click', () => {
+    modal.classList.remove('show');
+    eggBtn.style.display = 'flex';
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('show');
+      eggBtn.style.display = 'flex';
+    }
+  });
+</script>
+</body>
+</html>
